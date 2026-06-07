@@ -54,8 +54,9 @@ cat > "$APP/data/bot-config.json" <<CFG
 }
 CFG
 
-echo "=== 6/7. Постоянный MTU 1100 на eth0 (переживёт перезагрузку) ==="
-cat > /etc/systemd/system/set-mtu.service <<MTU
+if [ "${MTU_FIX:-0}" = "1" ]; then
+  echo "=== 6/7. Постоянный MTU 1100 на eth0 (костыль для VPN-пути, Selectel) ==="
+  cat > /etc/systemd/system/set-mtu.service <<MTU
 [Unit]
 Description=Set eth0 MTU to 1100 (VPN path workaround)
 After=network.target
@@ -66,8 +67,11 @@ RemainAfterExit=yes
 [Install]
 WantedBy=multi-user.target
 MTU
-systemctl daemon-reload
-systemctl enable --now set-mtu.service
+  systemctl daemon-reload
+  systemctl enable --now set-mtu.service
+else
+  echo "=== 6/7. MTU-фикс пропущен (MTU_FIX!=1) — для обычного сервера не нужен ==="
+fi
 
 echo "=== 7/7. systemd-сервис бота ==="
 cp "$APP/deploy/logistics-bot.service" /etc/systemd/system/logistics-bot.service
