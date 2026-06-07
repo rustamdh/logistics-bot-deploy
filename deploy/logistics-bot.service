@@ -1,0 +1,18 @@
+[Unit]
+Description=3Dplitka Logistics Telegram Bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/logistics-bot
+EnvironmentFile=/opt/logistics-bot/bot.env
+ExecStart=/opt/logistics-bot/.venv/bin/python /opt/logistics-bot/scripts/bot.py --active
+Restart=always
+RestartSec=10
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=logistics-bot
+
+[Install]
+WantedBy=multi-user.target
